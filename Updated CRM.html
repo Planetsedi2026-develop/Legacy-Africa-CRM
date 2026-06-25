@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legacy Africa CRM</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+    --bg-main: #144b29;
+    --accent: #21F1A8;
+    --text-light: #030202;
+    /* Glassmorphism Variables */
+    --glass-border-glow: rgba(33, 241, 168, 0.4);
+    --glass-bg-hover: rgba(33, 241, 168, 0.15);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+* { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+body {
+    margin: 0;
+    background-color: var(--bg-main);
+    color: var(--text-light);
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 280px;
+    height: 100vh;
+    background: rgba(23, 23, 23, 0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-right: 1px solid var(--glass-border);
+    padding: 30px 20px;
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+}
+
+.sidebar h2 {
+    color: var(--accent);
+    margin-bottom: 20px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-shadow: 0 0 10px rgba(33, 241, 168, 0.3);
+}
+
+.role-selector {
+    margin-bottom: 30px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 8px;
+    color: var(--text-light);
+    width: 100%;
+}
+
+.sidebar a {
+    display: block;
+    color: var(--text-light);
+    text-decoration: none;
+    padding: 14px 18px;
+    margin: 8px 0;
+    border-radius: 14px;
+    transition: all 0.4s ease;
+    border: 1px solid transparent;
+    font-weight: 500;
+}
+
+.sidebar a:hover,.sidebar a.active {
+    background: var(--glass-bg-hover);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid var(--glass-border-glow);
+    color: white;
+    box-shadow: 0 0 15px rgba(33, 241, 168, 0.2);
+    transform: translateY(-2px);
+}
+
+.main { margin-left: 280px; padding: 40px; width: calc(100% - 280px); }
+
+.page-view { display: none; animation: fadeIn 0.5s ease forwards; }
+.page-view.active { display: block; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h1, h2, h3 { color: var(--text-light); }
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 30px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 10px;
+}
+
+.glass-panel {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+    margin-top: 20px;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.panel-header h3 {
+    margin: 0;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 25px;
+    margin-top: 20px;
+}
+
+.card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px 0 rgba(0, 0, 0, 0.4);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.card:hover { transform: translateY(-5px); border-color: var(--glass-border-glow); }
+.card h3 { margin: 0 0 15px 0; font-size: 1.1rem; color: rgba(244, 255, 255, 0.7); }
+.card h1 { margin: 0; font-size: 2.8rem; color: var(--accent); border: none; padding: 0; text-shadow: 0 0 15px rgba(33, 241, 168, 0.3); }
+
+input, select, button {
+    padding: 12px 16px;
+    margin: 8px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-light);
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+input:focus, select:focus {
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 10px rgba(33, 241, 168, 0.2);
+}
+
+button {
+    background: var(--accent);
+    color: #171717;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--accent);
+    box-shadow: 0 4px 15px rgba(33, 241, 168, 0.3);
+}
+
+button:hover {
+    background: transparent;
+    color: var(--accent);
+    box-shadow: 0 4px 20px rgba(33, 241, 168, 0.5);
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-light);
+    border: 1px solid var(--glass-border);
+    box-shadow: none;
+    font-size: 0.9rem;
+    padding: 8px 14px;
+}
+
+.btn-secondary:hover {
+    background: var(--glass-bg-hover);
+    border-color: var(--glass-border-glow);
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    margin-top: 25px;
+}
+
+.table-scroll {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.table-scroll table {
+    min-width: 900px;
+}
+
+th {
+    padding: 15px;
+    text-align: left;
+    color: var(--accent);
+    font-weight: 600;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+td {
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.02);
+    border-top: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+td:first-child {
+    border-left: 1px solid var(--glass-border);
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+}
+
+td:last-child {
+    border-right: 1px solid var(--glass-border);
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+}
+
+tr:hover td { background: rgba(255, 255, 255, 0.05); }
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 15px;
+}
+.summary-metric {
+    background: rgba(255, 255, 255, 0.02);
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.summary-metric h4 {
+    margin: 0 0 5px 0;
+    color: rgba(244, 255, 255, 0.6);
+    font-size: 0.9rem;
+}
+.summary-metric p {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+.stat-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px 0 rgba(0, 0, 0, 0.4);
+}
+.stat-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+}
+.stat-label {
+    font-size: 0.9rem;
+    color: rgba(244, 255, 255, 0.7);
+}
+
+.charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+.chart-card canvas { max-height: 280px; }
+
+.progress-bar {
+    width: 120px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.progress {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+}
+
+/* Meeting Scheduler Split Layout from screenshot */
+.scheduler-split-container {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 30px;
+    margin-top: 20px;
+    align-items: start;
+}
+
+.scheduler-form-panel label {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(244, 255, 255, 0.6);
+    margin-left: 10px;
+    margin-top: 10px;
+    display: block;
+}
+
+.scheduler-form-panel input {
+    margin: 6px 0 16px 0;
+    width: 100%;
+}
+
+.scheduler-form-panel button {
+    margin: 10px 0 0 0;
+    width: 100%;
+}
+
+.hubspot-status-badge {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    background: rgba(255, 122, 89, 0.08);
+    border: 1px solid rgba(255, 122, 89, 0.3);
+    border-radius: 14px;
+    margin-bottom: 20px;
+}
+
+/* Workflow pipeline styles */
+.pipeline {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+.pipeline-bottom {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+}
+.results {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.stage {
+    padding: 15px 30px;
+    border-radius: 14px;
+    font-weight: 700;
+    text-align: center;
+    min-width: 170px;
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    color: #fff;
+    transition: all 0.3s ease;
+}
+.stage:hover { transform: translateY(-3px); border-color: var(--glass-border-glow); }
+.arrow {
+    font-size: 26px;
+    color: var(--accent);
+    text-shadow: 0 0 10px rgba(33,241,168,0.5);
+}
+.lead { background: linear-gradient(135deg, rgba(148,163,184,0.35), rgba(148,163,184,0.15)); color: #f4ffff; }
+.contacted { background: linear-gradient(135deg, rgba(59,130,246,0.45), rgba(59,130,246,0.2)); }
+.qualified { background: linear-gradient(135deg, rgba(33,241,168,0.45), rgba(33,241,168,0.15)); color: #062b1a; }
+.meeting { background: linear-gradient(135deg, rgba(251,113,133,0.45), rgba(251,113,133,0.2)); }
+.proposal { background: linear-gradient(135deg, rgba(167,139,250,0.45), rgba(167,139,250,0.2)); }
+.negotiation { background: linear-gradient(135deg, rgba(245,158,11,0.5), rgba(245,158,11,0.2)); }
+.won { background: linear-gradient(135deg, rgba(34,197,94,0.55), rgba(34,197,94,0.2)); }
+.lost { background: linear-gradient(135deg, rgba(239,68,68,0.5), rgba(239,68,68,0.2)); }
+.workflow-stats {
+    margin-top: 30px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+.workflow-stats .card p {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 10px 0;
+    color: rgba(244, 255, 255, 0.75);
+}
+.workflow-stats .card p span {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+.charts-row { grid-template-columns: 1fr; }
+.scheduler-split-container { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+
+<!-- 📅 Meeting Reminder Banner -->
+<div id="meetingReminder" style="display:none; position:fixed; top:20px; right:20px; z-index:9998; max-width:360px; background:linear-gradient(135deg,#fb7185,#f43f5e); color:white; padding:16px 20px; border-radius:12px; box-shadow:0 10px 30px rgba(244,63,94,0.4); animation:slideIn .4s ease;">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+    <div>
+      <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">📅 Meeting Reminder</div>
+      <div id="meetingReminderBody" style="font-size:0.85rem; opacity:0.95;"></div>
+    </div>
+    <button onclick="document.getElementById('meetingReminder').style.display='none'" style="background:rgba(255,255,255,0.2); border:none; color:white; width:24px; height:24px; border-radius:50%; cursor:pointer; padding:0; line-height:1;">×</button>
+  </div>
+</div>
+<style>@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}</style>
+
+
+
+<div class="sidebar">
+    <h2>Legacy Africa CRM</h2>
+    <select id="roleSelect" class="role-selector" onchange="handleRoleChange()">
+        <option value="manager">💼 Role: Manager</option>
+        <option value="agent">👤 Role: Agent</option>
+    </select>
+
+    <a href="#leads" class="nav-link active" onclick="navigateTo('leads')">👥 Leads</a>
+    <a href="#dashboard" class="nav-link" onclick="navigateTo('dashboard')">📊 Dashboard</a>
+    <a href="#meetings" class="nav-link" onclick="navigateTo('meetings')">📅 Meetings</a>
+    <a href="#projects" class="nav-link" onclick="navigateTo('projects')">🚀 Client Projects</a>
+    <a href="#reports" class="nav-link" onclick="navigateTo('reports')">📈 Reports</a>
+    <a href="https://legacyafricagq.co.za/about/" target="_blank" style="margin-top: auto;">🌍 Legacy Africa Website</a>
+</div>
+
+<div class="main">
+
+    <section id="dashboard" class="page-view">
+        <h1>Dashboard</h1>
+
+        <div id="managerSummarySection" class="glass-panel" style="margin-bottom: 25px;">
+            <h2 style="color: var(--accent); margin-top:0;">📊 Executive Manager's Summary</h2>
+            <p style="color: rgba(244, 255, 255, 0.8); margin-bottom: 20px;">Real-time operational summary across operations and pipelines.</p>
+            <div class="summary-grid">
+                <div class="summary-metric">
+                    <h4>Est. Pipeline Value <span title="Sum of the Deal Value field across every lead currently in the system, regardless of stage." style="cursor:help; opacity:0.6;">ⓘ</span></h4>
+                    <p style="color: var(--accent);" id="pipelineValue">R 0</p>
+                </div>
+                <div class="summary-metric">
+                    <h4>Avg. Conversion Time <span title="Average number of days between Date Added and the date a deal was marked Won, calculated only from deals that have both dates recorded." style="cursor:help; opacity:0.6;">ⓘ</span></h4>
+                    <p id="avgConversionTime">No closed deals yet</p>
+                </div>
+                <div class="summary-metric">
+                    <h4>Attention Required <span title="Leads still sitting in 'New Lead' status — these haven't been contacted yet and may go stale." style="cursor:help; opacity:0.6;">ⓘ</span></h4>
+                    <p style="color: #ff6b6b;" id="staleLeads">0 Stale Leads</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cards">
+            <div class="card"><h3>Total Leads</h3><h1 id="leadCount">0</h1></div>
+            <div class="card"><h3>Meetings Scheduled</h3><h1 id="meetingCount">0</h1></div>
+            <div class="card"><h3>Conversion Rate</h3><h1 id="conversionRate">0%</h1></div>
+            <div class="card"><h3>Active Opportunities</h3><h1 id="activeOpps">0</h1></div>
+        </div>
+    </section>
+
+    <section id="leads" class="page-view active">
+        <h1>Lead Management</h1>
+
+        <div class="hubspot-status-badge">
+            <div>
+                <span style="font-weight:600; color:#FF7A59;">HubSpot CRM Engine Sync:</span>
+                <span id="hsStatusText" style="opacity: 0.85;">Offline (Using Client Cache)</span>
+            </div>
+            <button id="hsAuthBtn" onclick="toggleHubSpotConnection()" style="margin:0; padding:6px 14px; font-size:0.85rem; background:#FF7A59; border-color:#FF7A59; color:white;">Connect HubSpot</button>
+        </div>
+
+        <div class="glass-panel">
+            <input id="name" placeholder="Company Name">
+            <input id="contact" placeholder="Contact Full Name">
+            <input id="email" placeholder="Email Address">
+            <input id="rep" placeholder="Sales Rep Name">
+            <input id="dealValue" type="number" min="0" step="1000" placeholder="Deal Value (R)">
+            <label style="display:block; opacity:0.7; font-size:0.8rem; margin-top:6px;">Date Added</label>
+            <input id="dateAdded" type="date">
+            <label style="display:block; opacity:0.7; font-size:0.8rem; margin-top:6px;">Follow-up Date</label>
+            <input id="followUp" type="date">
+
+            <select id="status" >
+                <option value="new">New Lead</option>
+                <option value="open">Contacted</option>
+                <option value="in_progress">Meeting Scheduled</option>
+                <option value="presentation">Proposal Sent</option>
+                <option value="negotiation">Negotiation</option>
+                <option value="closed_won">Won</option>
+                <option value="closed_lost">Lost</option>
+            </select>
+            <select id="contactType" title="Relationship type">
+                <option value="Prospect">👤 Type: Prospect</option>
+                <option value="Customer">👤 Type: Customer</option>
+                <option value="Partner">👤 Type: Partner</option>
+            </select>
+            <select id="priority" title="Priority">
+                <option value="Low">⬇️ Priority: Low</option>
+                <option value="Medium" selected>➡️ Priority: Medium</option>
+                <option value="High">⬆️ Priority: High</option>
+            </select>
+            <button onclick="addLead()">Add Lead</button>
+            <button class="btn-secondary" onclick="exportLeadsCSV()">📥 Export Leads CSV</button>
+        </div>
+
+        <div class="glass-panel">
+            <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr><th>Company</th><th>Contact</th><th>Email</th><th>Rep</th><th>Deal Value</th><th>Type</th><th>Priority</th><th>Status</th><th>Date Added</th><th>Follow-up</th><th>Action</th></tr>
+                </thead>
+                <tbody id="leadTable"></tbody>
+            </table>
+            </div>
+        </div>
+
+        <details class="workflow-dropdown glass-panel" style="margin-top: 20px;" open>
+            <summary style="cursor:pointer; font-size:1.3rem; font-weight:600; color: var(--accent); padding: 8px 0;">🕒 Lead Activity Timeline</summary>
+            <div style="margin-top: 16px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <select id="activityFilter" onchange="renderActivity()" style="background: rgba(255,255,255,0.05); color: var(--accent); border:1px solid var(--glass-border); border-radius:6px; padding:6px 10px;">
+                    <option value="all">All Activity</option>
+                    <option value="created">Created</option>
+                    <option value="status">Status Changes</option>
+                    <option value="note">Notes</option>
+                    <option value="deleted">Deleted</option>
+                </select>
+                <button class="btn-secondary" onclick="clearActivity()" style="padding:6px 12px;">Clear Timeline</button>
+            </div>
+            <div style="margin-top:14px; padding:12px; background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); border-radius:8px; display:flex; gap:8px; flex-wrap:wrap; align-items:end;">
+                <div style="flex:1; min-width:140px;">
+                    <label style="display:block; opacity:0.7; font-size:0.75rem;">Date</label>
+                    <input id="manualActivityDate" type="date" style="width:100%;">
+                </div>
+                <div style="flex:1; min-width:140px;">
+                    <label style="display:block; opacity:0.7; font-size:0.75rem;">Company / Lead</label>
+                    <input id="manualActivityCompany" type="text" placeholder="Company" style="width:100%;">
+                </div>
+                <div style="flex:2; min-width:200px;">
+                    <label style="display:block; opacity:0.7; font-size:0.75rem;">Note</label>
+                    <input id="manualActivityDetail" type="text" placeholder="e.g. Called CEO, sent quote" style="width:100%;">
+                </div>
+                <button onclick="addManualActivity()" style="padding:8px 14px;">＋ Add Entry</button>
+            </div>
+            <ul id="activityTimeline" style="list-style:none; padding:0; margin:18px 0 0 0; max-height:380px; overflow-y:auto; border-left:2px solid var(--glass-border); padding-left:18px;"></ul>
+        </details>
+    
+    
+
+    
+        <details class="workflow-dropdown glass-panel" style="margin-top: 20px;">
+            <summary style="cursor:pointer; font-size:1.3rem; font-weight:600; color: var(--accent); padding: 8px 0;">🔀 View CRM Workflow Pipeline</summary>
+            <div style="margin-top: 20px;">
+
+        <p class="subtitle">Lead journey from first contact to closed deal</p>
+
+        <div class="glass-panel">
+            <h3 style="color: var(--accent); margin-bottom: 10px;">Sales Pipeline Process</h3>
+
+            <div class="pipeline">
+                <div class="stage lead">New Lead</div>
+                <div class="arrow">→</div>
+                <div class="stage contacted">Contacted</div>
+                <div class="arrow">→</div>
+                <div class="stage qualified">Qualified</div>
+                <div class="arrow">→</div>
+                <div class="stage meeting">Meeting Scheduled</div>
+                <div class="arrow">→</div>
+                <div class="stage proposal">Proposal Sent</div>
+            </div>
+
+            <div class="pipeline-bottom">
+                <div class="stage negotiation">Negotiation</div>
+                <div class="arrow">→</div>
+                <div class="results">
+                    <div class="stage won">Won Customer</div>
+                    <div class="stage lost">Lost Opportunity</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="workflow-stats">
+            <div class="card">
+                <h3>Stage Duration <span title="Reference benchmarks, not live data — see Avg. Conversion Time on the Dashboard for the real figure." style="cursor:help; opacity:0.6; font-size:0.8rem;">ⓘ est.</span></h3>
+                <p>New Lead → Contacted <span>1–2 days</span></p>
+                <p>Contacted → Qualified <span>3–5 days</span></p>
+                <p>Qualified → Meeting <span>2–3 days</span></p>
+            </div>
+            <div class="card">
+                <h3>Conversion Rates <span title="Reference benchmarks, not live data — calculating these per-stage would require tracking every stage transition timestamp, which isn't recorded yet." style="cursor:help; opacity:0.6; font-size:0.8rem;">ⓘ est.</span></h3>
+                <p>Lead to Contact <span>80%</span></p>
+                <p>Contact to Qualified <span>64%</span></p>
+                <p>Qualified to Won <span>22%</span></p>
+            </div>
+            <div class="card">
+                <h3>Key Metrics</h3>
+                <p>Avg Deal Size <span id="workflowAvgDealSize">R0</span></p>
+                <p>Sales Cycle <span title="Reference estimate — see the real, calculated figure in Dashboard → Avg. Conversion Time." style="cursor:help;">21 days est.</span></p>
+                <p>Win Rate <span id="workflowWinRate">32%</span></p>
+            </div>
+        </div>
+    
+            </div>
+        </details>
+    </section>
+
+    <section id="meetings" class="page-view">
+        <h1>Meeting Scheduler</h1>
+
+        <div class="scheduler-split-container">
+            <div class="glass-panel scheduler-form-panel">
+                <h3 style="margin-top: 0; margin-bottom: 15px; font-weight: 600; color: var(--accent);">Create Event</h3>
+
+                <label for="meetingTitle">MEETING TOPIC</label>
+                <input id="meetingTitle" placeholder="e.g., Q3 Strategy Review">
+
+                <label for="meetingDate">TARGET DATE</label>
+                <input id="meetingDate" type="date">
+
+                <button onclick="addMeeting()">Confirm Schedule</button>
+            </div>
+
+            <div class="glass-panel meetings-display-panel">
+                <h3 style="margin-top: 0; margin-bottom: 15px; font-weight: 600;">Upcoming Events Agenda</h3>
+                <table>
+                    <thead><tr><th>Meeting Details</th><th>Scheduled Date</th><th>Action</th></tr></thead>
+                    <tbody id="meetingTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="page-view">
+        <h1>Client Projects</h1>
+        <p class="subtitle" style="color: rgba(244,255,255,0.7); margin-top:-10px; margin-bottom: 20px;">Delivery tracking for deals after they're Won — automatically started when a lead's status changes to Won.</p>
+
+        <div class="cards" style="margin-bottom: 10px;">
+            <div class="card"><h3>Total Projects</h3><h1 id="projectsTotal">0</h1></div>
+            <div class="card"><h3>In Progress</h3><h1 id="projectsInProgress">0</h1></div>
+            <div class="card"><h3>Completed</h3><h1 id="projectsDone">0</h1></div>
+        </div>
+
+        <div class="glass-panel">
+            <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr><th>Company</th><th>Contact</th><th>Rep</th><th>Deal Value</th><th>Priority</th><th>Timeline</th><th>Status</th></tr>
+                </thead>
+                <tbody id="projectsTable"></tbody>
+            </table>
+            </div>
+        </div>
+    </section>
+
+
+    <section id="reports" class="page-view">
+        <h1>Reports & Analytics</h1>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-value" id="reportConversion">0%</div>
+                <div class="stat-label">Conversion Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="reportDealsClosed">0</div>
+                <div class="stat-label">Deals Closed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="reportActiveLeads">0</div>
+                <div class="stat-label">Active Leads</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="reportRevenue">R0</div>
+                <div class="stat-label">Total Revenue</div>
+            </div>
+        </div>
+
+        <div class="charts-row">
+            <div class="glass-panel chart-card">
+                <h3>Revenue Growth</h3>
+                <canvas id="revenueChart"></canvas>
+            </div>
+            <div class="glass-panel chart-card">
+                <h3>Lead Status Distribution</h3>
+                <canvas id="sourcesChart"></canvas>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <div class="panel-header">
+                <h3>Sales Representative Performance</h3>
+                <button class="btn-secondary" onclick="exportRepCSV()">📥 Export Rep CSV</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>NAME</th>
+                        <th>DEALS WON</th>
+                        <th>REVENUE</th>
+                        <th>PERFORMANCE</th>
+                    </tr>
+                </thead>
+                <tbody id="repTable">
+                    <tr><td colspan="4">Add leads with Rep + Won status to see data</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+
+<script>
+// ===== 🔑 ROLE HELPERS =====
+function currentRole(){
+  const el = document.getElementById('roleSelect');
+  return el ? el.value : 'agent';
+}
+function isManager(){ return currentRole() === 'manager'; }
+
+let hsConnected = false;
+
+
+function navigateTo(pageId) {
+    document.querySelectorAll('.page-view').forEach(section => {
+        section.classList.remove('active');
+    });
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+    });
+
+    document.getElementById(pageId).classList.add('active');
+    if (event && event.currentTarget) {
+        event.currentTarget.classList.add('active');
+    }
+
+    if(pageId === 'reports') {
+        updateReportStats();
+        initCharts();
+        renderRepTable();
+    }
+    if(pageId === 'projects') {
+        renderProjects();
+    }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    initApp();
+});
+
+function initApp(){
+    const hash = window.location.hash.replace('#', '');
+    if (hash && document.getElementById(hash)) {
+        const targetLink = Array.from(document.querySelectorAll('.nav-link'))
+      .find(link => link.getAttribute('href') === `#${hash}`);
+        if(targetLink) targetLink.click();
+    }
+    handleRoleChange();
+    initHubSpotInterface();
+    renderActivity();
+    renderProjects();
+    autoPromoteLeads();        // ⏱ move New → Contacted after 2 days
+    checkMeetingReminders();   // 📅 alert upcoming meetings
+    setInterval(checkMeetingReminders, 60*60*1000); // re-check hourly
+}
+
+
+let leads = JSON.parse(localStorage.getItem("leads")) || [
+    {company:"MediCare Clinic",contact:"Dr Sarah Adams",email:"info@medicareclinic.co.za",rep:"Jane Smith",status:"New Lead"},
+    {company:"BuildPro Construction",contact:"John Smith",email:"admin@buildpro.co.za",rep:"David Brown",status:"Contacted"}
+];
+
+let activities = JSON.parse(localStorage.getItem("activities")) || [];
+
+function logActivity(type, company, detail, timestamp){
+    activities.unshift({
+        type: type,
+        company: company || '',
+        detail: detail || '',
+        timestamp: timestamp || new Date().toISOString()
+    });
+    if(activities.length > 200) activities = activities.slice(0, 200);
+    activities.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+    localStorage.setItem("activities", JSON.stringify(activities));
+    renderActivity();
+}
+
+function addManualActivity(){
+    const dateEl = document.getElementById('manualActivityDate');
+    const companyEl = document.getElementById('manualActivityCompany');
+    const detailEl = document.getElementById('manualActivityDetail');
+    if(!detailEl.value) return alert('Please enter a note.');
+    let ts;
+    if(dateEl.value){
+        const now = new Date();
+        ts = new Date(dateEl.value + 'T' + now.toTimeString().slice(0,8)).toISOString();
+    }
+    logActivity('note', companyEl.value, detailEl.value, ts);
+    dateEl.value = ''; companyEl.value = ''; detailEl.value = '';
+}
+
+
+function clearActivity(){
+    if(!confirm('Clear the entire activity timeline?')) return;
+    activities = [];
+    localStorage.setItem("activities", JSON.stringify(activities));
+    renderActivity();
+}
+
+function renderActivity(){
+    const el = document.getElementById('activityTimeline');
+    if(!el) return;
+    const filterEl = document.getElementById('activityFilter');
+    const filter = filterEl ? filterEl.value : 'all';
+    const filtered = activities.filter(a => filter === 'all' || a.type === filter);
+    if(filtered.length === 0){
+        el.innerHTML = '<li style="opacity:0.6; padding:10px 0;">No activity yet. Add, update, or remove a lead to see entries here.</li>';
+        return;
+    }
+    const icons = { created:'➕', status:'🔄', deleted:'🗑️', note:'📝' };
+    const colors = { created:'#4ade80', status:'var(--accent)', deleted:'#ff6b6b', note:'#fbbf24' };
+
+    el.innerHTML = filtered.map(a => {
+        const d = new Date(a.timestamp);
+        const when = d.toLocaleString();
+        const color = colors[a.type] || 'var(--accent)';
+        return `<li style="position:relative; padding:10px 0 10px 18px; border-bottom:1px solid var(--glass-border);">
+            <span style="position:absolute; left:-26px; top:12px; width:12px; height:12px; border-radius:50%; background:${color}; box-shadow:0 0 0 3px rgba(0,0,0,0.4);"></span>
+            <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                <strong style="color:${color};">${icons[a.type]||'•'} ${a.company || 'Lead'}</strong>
+                <span style="opacity:0.65; font-size:0.85rem;">${when}</span>
+            </div>
+            <div style="margin-top:4px; opacity:0.9;">${a.detail}</div>
+        </li>`;
+    }).join('');
+}
+
+
+let meetings = JSON.parse(localStorage.getItem("meetings")) || [
+    {title:"MediCare CRM Discussion",date:"2026-06-15"},
+    {title:"BuildPro Follow-up",date:"2026-06-17"}
+];
+
+// Fallback only used if a lead somehow has no deal value set (legacy data safety net)
+const DEFAULT_DEAL_VALUE = 85000;
+
+let projects = JSON.parse(localStorage.getItem("projects")) || [];
+
+// Migrate any legacy leads that don't yet have a per-deal value, contact type, or priority
+leads.forEach(l => {
+    if (l.value === undefined || l.value === null || l.value === '') l.value = DEFAULT_DEAL_VALUE;
+    if (!l.contactType) l.contactType = 'Prospect';
+    if (!l.priority) l.priority = 'Medium';
+});
+
+function handleRoleChange() {
+    const currentRole = document.getElementById("roleSelect").value;
+    const managerSummary = document.getElementById("managerSummarySection");
+
+    if (currentRole === "manager") {
+        managerSummary.style.display = "block";
+    } else {
+        managerSummary.style.display = "none";
+    }
+    render();
+}
+
+
+function initHubSpotInterface() {
+    const statusText = document.getElementById("hsStatusText");
+    const authBtn = document.getElementById("hsAuthBtn");
+
+    if (hsConnected) {
+        statusText.innerText = "Connected Securely to HubSpot Mapping Framework";
+        statusText.style.color = "var(--accent)";
+        authBtn.innerText = "Disconnect Engine";
+        authBtn.style.background = "rgba(255, 50, 50, 0.2)";
+        authBtn.style.borderColor = "rgba(255, 50, 50, 0.4)";
+        authBtn.style.color = "#ff6b6b";
+    } else {
+        statusText.innerText = "Offline (Using Client Cache)";
+        statusText.style.color = "inherit";
+        authBtn.innerText = "Connect HubSpot";
+        authBtn.style.background = "#FF7A59";
+        authBtn.style.borderColor = "#FF7A59";
+        authBtn.style.color = "white";
+    }
+}
+
+function toggleHubSpotConnection() {
+    hsConnected =!hsConnected;
+    initHubSpotInterface();
+}
+
+function save(){
+    localStorage.setItem("leads",JSON.stringify(leads));
+    localStorage.setItem("meetings",JSON.stringify(meetings));
+    localStorage.setItem("projects",JSON.stringify(projects));
+    render();
+    if(document.getElementById('reports').classList.contains('active')) {
+        updateReportStats();
+        initCharts();
+        renderRepTable();
+    }
+    if(document.getElementById('projects') && document.getElementById('projects').classList.contains('active')) {
+        renderProjects();
+    }
+    updateWorkflowStats();
+}
+
+function addLead(){
+    const companyEl = document.getElementById('name');
+    const contactEl = document.getElementById('contact');
+    const emailEl = document.getElementById('email');
+    const repEl = document.getElementById('rep');
+    const statusEl = document.getElementById('status');
+    const dateAddedEl = document.getElementById('dateAdded');
+    const followUpEl = document.getElementById('followUp');
+    const dealValueEl = document.getElementById('dealValue');
+    const contactTypeEl = document.getElementById('contactType');
+    const priorityEl = document.getElementById('priority');
+    if(!companyEl.value || !contactEl.value || !repEl.value) return alert("Please fill Company, Contact & Rep.");
+    leads.push({
+        company: companyEl.value,
+        contact: contactEl.value,
+        email: emailEl.value,
+        rep: repEl.value,
+        status: statusEl.options[statusEl.selectedIndex].text,
+        dateAdded: dateAddedEl.value || new Date().toISOString().slice(0,10),
+        followUp: followUpEl.value || '',
+        value: Number(dealValueEl.value) || DEFAULT_DEAL_VALUE,
+        contactType: contactTypeEl.value,
+        priority: priorityEl.value,
+    });
+    logActivity('created', companyEl.value, `New lead added · Rep: ${repEl.value} · Status: ${statusEl.options[statusEl.selectedIndex].text} · Value: R${(Number(dealValueEl.value) || DEFAULT_DEAL_VALUE).toLocaleString()}`);
+    companyEl.value = ''; contactEl.value = ''; emailEl.value = ''; repEl.value = '';
+    dateAddedEl.value = ''; followUpEl.value = ''; dealValueEl.value = '';
+    contactTypeEl.value = 'Prospect'; priorityEl.value = 'Medium';
+    save();
+}
+
+function updateLeadDate(i, field, value){
+    leads[i][field] = value;
+    logActivity('status', leads[i].company, `${field === 'followUp' ? 'Follow-up date' : 'Date added'} set to <strong>${value || '—'}</strong>`);
+    save();
+}
+
+function updateLeadValue(i, value){
+    const num = Number(value) || 0;
+    const prev = leads[i].value;
+    leads[i].value = num;
+    logActivity('status', leads[i].company, `Deal value updated: <em>R${(prev||0).toLocaleString()}</em> → <strong>R${num.toLocaleString()}</strong>`);
+    save();
+}
+
+function updateLeadField(i, field, value){
+    const prev = leads[i][field];
+    leads[i][field] = value;
+    const label = field === 'contactType' ? 'Contact type' : 'Priority';
+    logActivity('status', leads[i].company, `${label} changed: <em>${prev}</em> → <strong>${value}</strong>`);
+    save();
+}
+
+
+function addMeeting(){
+    if(!meetingTitle.value ||!meetingDate.value) return alert("Please fill in fields.");
+    meetings.push({
+        title:meetingTitle.value,
+        date:meetingDate.value
+    });
+    meetingTitle.value = ''; meetingDate.value = '';
+    save();
+}
+
+function updateLeadStatus(i, newStatus){
+    const prev = leads[i].status;
+    if(prev === newStatus) return;
+    leads[i].status = newStatus;
+    if(newStatus === 'Won' && !leads[i].dateWon){
+        leads[i].dateWon = new Date().toISOString().slice(0,10);
+        createProjectForLead(i);
+    }
+    logActivity('status', leads[i].company, `Status changed: <em>${prev}</em> → <strong>${newStatus}</strong>`);
+    save();
+}
+
+function createProjectForLead(i){
+    const lead = leads[i];
+    const exists = projects.some(p => p.leadIndex === i || p.company === lead.company);
+    if(exists) return;
+    const start = new Date();
+    const end = new Date();
+    end.setDate(end.getDate() + 21); // default 3-week onboarding window
+    projects.push({
+        leadIndex: i,
+        company: lead.company,
+        contact: lead.contact,
+        rep: lead.rep,
+        value: lead.value,
+        priority: lead.priority || 'Medium',
+        status: 'Not Started',
+        startDate: start.toISOString().slice(0,10),
+        endDate: end.toISOString().slice(0,10),
+    });
+    localStorage.setItem("projects", JSON.stringify(projects));
+    logActivity('created', lead.company, `🚀 Client Project auto-created after Won deal (default 3-week timeline)`);
+}
+
+function deleteLead(i){
+    if(!isManager()){
+        alert('🔒 Only Managers can delete leads. Switch role to Manager in the sidebar.');
+        return;
+    }
+    const removed = leads[i];
+    if(!confirm(`Delete lead "${removed?.company || ''}"? This cannot be undone.`)) return;
+    leads.splice(i,1);
+    if(removed) logActivity('deleted', removed.company, `Lead removed (was: ${removed.status})`);
+    save();
+}
+
+
+function deleteMeeting(i){
+    if(!isManager()){
+        alert("Access Denied: Only managers can delete meetings.");
+        return;
+    }
+    const removed = meetings[i];
+    if(!confirm(`Delete meeting "${removed?.title || ''}"?`)) return;
+    meetings.splice(i,1);
+    save();
+}
+
+// ⏱ Auto-promote: leads marked "New Lead" for >2 days become "Contacted"
+function autoPromoteLeads(){
+    const now = Date.now();
+    let changed = false;
+    leads.forEach((l, i) => {
+        if(l.status === 'New Lead' && l.dateAdded){
+            const ageDays = (now - new Date(l.dateAdded).getTime()) / (1000*60*60*24);
+            if(ageDays >= 2){
+                l.status = 'Contacted';
+                logActivity('status', l.company, `Auto-promoted: <em>New Lead</em> → <strong>Contacted</strong> (2+ days old)`);
+                changed = true;
+            }
+        }
+    });
+    if(changed) save();
+}
+
+// 📅 Meeting reminder: alert for meetings today or tomorrow
+function checkMeetingReminders(){
+    const today = new Date(); today.setHours(0,0,0,0);
+    const upcoming = meetings.filter(m => {
+        if(!m.date) return false;
+        const d = new Date(m.date); d.setHours(0,0,0,0);
+        const diff = (d - today) / (1000*60*60*24);
+        return diff >= 0 && diff <= 1;
+    });
+    if(upcoming.length === 0) return;
+    const banner = document.getElementById('meetingReminder');
+    const body = document.getElementById('meetingReminderBody');
+    body.innerHTML = upcoming.map(m => {
+        const d = new Date(m.date); d.setHours(0,0,0,0);
+        const when = (d - today === 0) ? '<strong>TODAY</strong>' : '<strong>TOMORROW</strong>';
+        return `• ${m.title} — ${when} (${m.date})`;
+    }).join('<br>');
+    banner.style.display = 'block';
+    // Browser notification (if permitted)
+    if('Notification' in window){
+        if(Notification.permission === 'granted'){
+            new Notification('📅 Meeting Reminder', { body: upcoming.map(m=>`${m.title} on ${m.date}`).join('\n') });
+        } else if(Notification.permission !== 'denied'){
+            Notification.requestPermission();
+        }
+    }
+}
+
+
+function calculateStats() {
+    const wonLeads = leads.filter(l => l.status === 'Won');
+    const won = wonLeads.length;
+    const lost = leads.filter(l => l.status === 'Lost').length;
+    const totalClosed = won + lost;
+    const active = leads.filter(l =>!['Won','Lost'].includes(l.status)).length;
+    const conversion = totalClosed > 0? Math.round((won / totalClosed) * 100) : 0;
+    const revenue = wonLeads.reduce((sum, l) => sum + (Number(l.value) || 0), 0);
+
+    // Avg. Conversion Time: average days from dateAdded to dateWon, across Won deals that have both dates
+    const cycleTimes = wonLeads
+        .filter(l => l.dateAdded && l.dateWon)
+        .map(l => (new Date(l.dateWon) - new Date(l.dateAdded)) / (1000*60*60*24));
+    const avgCycleDays = cycleTimes.length > 0
+        ? Math.round(cycleTimes.reduce((a,b) => a+b, 0) / cycleTimes.length)
+        : null;
+
+    return {won, active, conversion, revenue, avgCycleDays};
+}
+
+function getRepStats() {
+    const repData = {};
+    leads.filter(l => l.status === 'Won').forEach(l => {
+        const repName = l.rep || 'Unassigned';
+        if(!repData[repName]) repData[repName] = {deals: 0, revenue: 0};
+        repData[repName].deals++;
+        repData[repName].revenue += (Number(l.value) || 0);
+    });
+    return repData;
+}
+
+// Pipeline value should reflect each lead's actual deal value, not a flat count × constant
+function calculatePipelineValue() {
+    return leads.reduce((sum, l) => sum + (Number(l.value) || 0), 0);
+}
+
+function render(){
+    const stats = calculateStats();
+    const repStats = getRepStats();
+
+    document.getElementById("leadCount").innerText = leads.length;
+    document.getElementById("meetingCount").innerText = meetings.length;
+    document.getElementById("conversionRate").innerText = stats.conversion + '%';
+    document.getElementById("activeOpps").innerText = stats.active;
+
+    document.getElementById("pipelineValue").innerText = 'R ' + calculatePipelineValue().toLocaleString();
+    document.getElementById("staleLeads").innerText = leads.filter(l => l.status === 'New Lead').length + ' Stale Leads';
+
+    const avgConvEl = document.getElementById("avgConversionTime");
+    if (avgConvEl) {
+        avgConvEl.innerText = stats.avgCycleDays !== null ? stats.avgCycleDays + ' Days' : 'No closed deals yet';
+    }
+
+    leadTable.innerHTML=leads.map((l,i)=>`
+    <tr>
+        <td style="white-space:nowrap;">${l.company}</td>
+        <td style="white-space:nowrap;">${l.contact}</td>
+        <td style="white-space:nowrap;">${l.email}</td>
+        <td style="color: var(--accent); white-space:nowrap;">${l.rep || '-'}</td>
+        <td>
+            <input type="number" min="0" step="1000" value="${l.value || 0}" onchange="updateLeadValue(${i}, this.value)" style="width:110px; margin:0; background:rgba(255,255,255,0.05); color:var(--accent); border:1px solid var(--glass-border); border-radius:6px; padding:6px 8px; font-weight:500;">
+        </td>
+        <td>
+            <select onchange="updateLeadField(${i}, 'contactType', this.value)" style="width:115px; margin:0; background: rgba(255,255,255,0.05); color: var(--text-light); border:1px solid var(--glass-border); border-radius:6px; padding:6px 8px; font-weight:500;">
+                ${['Prospect','Customer','Partner'].map(opt => `<option value="${opt}" ${l.contactType===opt?'selected':''}>${opt}</option>`).join('')}
+            </select>
+        </td>
+        <td>
+            <select onchange="updateLeadField(${i}, 'priority', this.value)" style="width:100px; margin:0; background: ${l.priority==='High' ? 'rgba(255,80,80,0.15)' : l.priority==='Low' ? 'rgba(150,150,150,0.1)' : 'rgba(255,180,60,0.12)'}; color: ${l.priority==='High' ? '#ff6b6b' : l.priority==='Low' ? 'rgba(244,255,255,0.6)' : '#fbbf24'}; border:1px solid var(--glass-border); border-radius:6px; padding:6px 8px; font-weight:600;">
+                ${['Low','Medium','High'].map(opt => `<option value="${opt}" ${l.priority===opt?'selected':''}>${opt}</option>`).join('')}
+            </select>
+        </td>
+        <td>
+            <select onchange="updateLeadStatus(${i}, this.value)" style="width:160px; margin:0; background: rgba(255,255,255,0.05); color: var(--accent); border:1px solid var(--glass-border); border-radius:6px; padding:6px 8px; font-weight:500;">
+                ${['New Lead','Contacted','Meeting Scheduled','Proposal Sent','Negotiation','Won','Lost'].map(opt => `<option value="${opt}" ${l.status===opt?'selected':''}>${opt}</option>`).join('')}
+            </select>
+        </td>
+        <td><input type="date" value="${l.dateAdded || ''}" onchange="updateLeadDate(${i}, 'dateAdded', this.value)" style="width:135px; margin:0; background:rgba(255,255,255,0.05); color:var(--accent); border:1px solid var(--glass-border); border-radius:6px; padding:4px 6px;"></td>
+        <td><input type="date" value="${l.followUp || ''}" onchange="updateLeadDate(${i}, 'followUp', this.value)" style="width:135px; margin:0; background:rgba(255,255,255,0.05); color:${l.followUp && new Date(l.followUp) < new Date(new Date().toDateString()) ? '#ff6b6b' : 'var(--accent)'}; border:1px solid var(--glass-border); border-radius:6px; padding:4px 6px;"></td>
+        <td>${isManager() ? `<button onclick="deleteLead(${i})" style="margin:0; white-space:nowrap; padding: 5px 10px; background: rgba(255,50,50,0.2); color: #ff6b6b; border: 1px solid rgba(255,50,50,0.3); box-shadow: none;">Delete</button>` : `<span title="Manager role required" style="font-size:0.8rem; color:rgba(255,255,255,0.35); white-space:nowrap;">🔒 Manager</span>`}</td>
+    </tr>`).join("");
+
+    meetingTable.innerHTML=meetings.map((m,i)=>`
+    <tr>
+        <td>${m.title}</td>
+        <td style="color: var(--accent);">${m.date}</td>
+        <td>${isManager() ? `<button onclick="deleteMeeting(${i})" style="padding: 5px 10px; background: rgba(255,50,50,0.2); color: #ff6b6b; border: 1px solid rgba(255,50,50,0.3); box-shadow: none;">Delete</button>` : `<span title="Manager role required" style="font-size:0.8rem; color:rgba(255,255,255,0.35);">🔒 Manager</span>`}</td>
+    </tr>`).join("");
+
+    updateWorkflowStats();
+}
+
+function updateReportStats() {
+    const stats = calculateStats();
+    document.getElementById("reportConversion").innerText = stats.conversion + '%';
+    document.getElementById("reportDealsClosed").innerText = stats.won;
+    document.getElementById("reportActiveLeads").innerText = stats.active;
+    document.getElementById("reportRevenue").innerText = 'R' + (stats.revenue / 1000) + 'K';
+}
+
+function updateWorkflowStats() {
+    const stats = calculateStats();
+    const winRateEl = document.getElementById("workflowWinRate");
+    if(winRateEl) winRateEl.innerText = stats.conversion + '%';
+
+    const avgDealEl = document.getElementById("workflowAvgDealSize");
+    if(avgDealEl) {
+        const wonLeads = leads.filter(l => l.status === 'Won');
+        const avg = wonLeads.length > 0
+            ? Math.round(wonLeads.reduce((sum, l) => sum + (Number(l.value) || 0), 0) / wonLeads.length)
+            : 0;
+        avgDealEl.innerText = 'R' + avg.toLocaleString();
+    }
+}
+
+function renderRepTable() {
+    const repStats = getRepStats();
+    const reps = Object.entries(repStats).sort((a,b) => b[1].revenue - a[1].revenue);
+    const maxRevenue = reps.length > 0? reps[0][1].revenue : 1;
+
+    if(reps.length === 0) {
+        document.getElementById("repTable").innerHTML = '<tr><td colspan="4">Add leads with Rep + Won status to see data</td></tr>';
+        return;
+    }
+
+    document.getElementById("repTable").innerHTML = reps.map(([name, data]) => {
+        const width = Math.round((data.revenue / maxRevenue) * 100);
+        return `
+        <tr>
+            <td>${name}</td>
+            <td>${data.deals} Deals Won</td>
+            <td>R${data.revenue.toLocaleString()}</td>
+            <td><div class="progress-bar"><div class="progress" style="width: ${width}%;"></div></div></td>
+        </tr>`;
+    }).join("");
+}
+
+function renderProjects(){
+    const tbody = document.getElementById('projectsTable');
+    if(!tbody) return;
+    if(projects.length === 0){
+        tbody.innerHTML = '<tr><td colspan="7" style="opacity:0.6;">No client projects yet. Mark a lead as "Won" to automatically start one.</td></tr>';
+        updateProjectStats();
+        return;
+    }
+    tbody.innerHTML = projects.map((p, i) => `
+    <tr>
+        <td style="white-space:nowrap;">${p.company}</td>
+        <td style="white-space:nowrap;">${p.contact || '-'}</td>
+        <td style="color: var(--accent); white-space:nowrap;">${p.rep || '-'}</td>
+        <td style="white-space:nowrap;">R${(p.value || 0).toLocaleString()}</td>
+        <td>
+            <select onchange="updateProjectField(${i}, 'priority', this.value)" style="width:100px; margin:0; background: ${p.priority==='High' ? 'rgba(255,80,80,0.15)' : p.priority==='Low' ? 'rgba(150,150,150,0.1)' : 'rgba(255,180,60,0.12)'}; color: ${p.priority==='High' ? '#ff6b6b' : p.priority==='Low' ? 'rgba(244,255,255,0.6)' : '#fbbf24'}; border:1px solid var(--glass-border); border-radius:6px; padding:6px 8px; font-weight:600;">
+                ${['Low','Medium','High'].map(opt => `<option value="${opt}" ${p.priority===opt?'selected':''}>${opt}</option>`).join('')}
+            </select>
+        </td>
+        <td style="white-space:nowrap;">
+            <input type="date" value="${p.startDate || ''}" onchange="updateProjectField(${i}, 'startDate', this.value)" style="margin:0; background:rgba(255,255,255,0.05); color:var(--accent); border:1px solid var(--glass-border); border-radius:6px; padding:4px 6px; width:130px;">
+            →
+            <input type="date" value="${p.endDate || ''}" onchange="updateProjectField(${i}, 'endDate', this.value)" style="margin:0; background:rgba(255,255,255,0.05); color:var(--accent); border:1px solid var(--glass-border); border-radius:6px; padding:4px 6px; width:130px;">
+        </td>
+        <td>
+            <select onchange="updateProjectField(${i}, 'status', this.value)" style="width:160px; margin:0; background: rgba(255,255,255,0.05); color: var(--accent); border:1px solid var(--glass-border); border-radius:6px; padding:6px 8px; font-weight:500;">
+                ${['Not Started','Working on it','Done'].map(opt => `<option value="${opt}" ${p.status===opt?'selected':''}>${opt}</option>`).join('')}
+            </select>
+        </td>
+    </tr>`).join('');
+    updateProjectStats();
+}
+
+function updateProjectField(i, field, value){
+    projects[i][field] = value;
+    localStorage.setItem("projects", JSON.stringify(projects));
+    renderProjects();
+}
+
+function updateProjectStats(){
+    const total = projects.length;
+    const done = projects.filter(p => p.status === 'Done').length;
+    const inProgress = projects.filter(p => p.status === 'Working on it').length;
+    const totalEl = document.getElementById('projectsTotal');
+    const doneEl = document.getElementById('projectsDone');
+    const progressEl = document.getElementById('projectsInProgress');
+    if(totalEl) totalEl.innerText = total;
+    if(doneEl) doneEl.innerText = done;
+    if(progressEl) progressEl.innerText = inProgress;
+}
+
+function downloadCSV(filename, csv) {
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function exportRepCSV() {
+    const repStats = getRepStats();
+    const reps = Object.entries(repStats).sort((a,b) => b[1].revenue - a[1].revenue);
+
+    if(reps.length === 0) return alert('No rep data to export yet. Add Won leads with Rep names.');
+
+    let csv = 'Sales Representative,Deals Won,Revenue (ZAR)\n';
+    reps.forEach(([name, data]) => {
+        csv += `"${name}",${data.deals},${data.revenue}\n`;
+    });
+
+    downloadCSV('legacy_africa_rep_performance.csv', csv);
+}
+
+function exportLeadsCSV() {
+    if(leads.length === 0) return alert('No leads to export yet.');
+
+    let csv = 'Company,Contact Person,Email,Sales Rep,Deal Value (ZAR),Contact Type,Priority,Status\n';
+    leads.forEach(l => {
+        csv += `"${l.company}","${l.contact}","${l.email}","${l.rep || ''}",${l.value || 0},"${l.contactType || ''}","${l.priority || ''}","${l.status}"\n`;
+    });
+
+    downloadCSV('legacy_africa_leads.csv', csv);
+}
+
+let revenueChart, sourcesChart;
+
+function initCharts() {
+    if(revenueChart) revenueChart.destroy();
+    if(sourcesChart) sourcesChart.destroy();
+
+    const monthlyRevenue = {};
+    leads.filter(l => l.status === 'Won' && l.dateWon).forEach(l => {
+        const month = new Date(l.dateWon).toLocaleString('default', { month: 'short' });
+        monthlyRevenue[month] = (monthlyRevenue[month] || 0) + (Number(l.value) || 0);
+    });
+
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const revenueData = months.map(m => monthlyRevenue[m] || 0);
+
+    const ctx1 = document.getElementById('revenueChart').getContext('2d');
+    const gradient = ctx1.createLinearGradient(0, 0, 0, 280);
+    gradient.addColorStop(0, 'rgba(33, 241, 168, 0.3)');
+    gradient.addColorStop(1, 'rgba(33, 241, 168, 0)');
+
+    revenueChart = new Chart(ctx1, {
+        type: 'line',
+        data: {
+            labels: months,
+            datasets: [{
+                data: revenueData,
+                borderColor: '#21F1A8',
+                backgroundColor: gradient,
+                tension: 0.4,
+                fill: true,
+                pointRadius: 5,
+                pointBackgroundColor: '#21F1A8',
+                pointBorderColor: '#171717',
+                pointBorderWidth: 2,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.06)' },
+                    ticks: {
+                        color: '#F4FFFB',
+                        callback: value => 'R' + value/1000 + 'K'
+                    }
+                },
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.06)' },
+                    ticks: { color: '#F4FFFB' }
+                }
+            }
+        }
+    });
+
+    const statusCounts = {};
+    leads.forEach(l => {
+        statusCounts[l.status] = (statusCounts[l.status] || 0) + 1;
+    });
+
+    const statusLabels = Object.keys(statusCounts);
+    const statusData = Object.values(statusCounts);
+    const colors = ['#21F1A8', '#3B82F6', '#F59E0B', '#A855F7', '#EF4444', '#6B7280', '#10B981'];
+
+    sourcesChart = new Chart(document.getElementById('sourcesChart'), {
+        type: 'pie',
+        data: {
+            labels: statusLabels,
+            datasets: [{
+                data: statusData,
+                backgroundColor: colors.slice(0, statusLabels.length),
+                borderColor: '#171717',
+                borderWidth: 3
+            }]
+        },
+        options: {
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        color: '#F4FFFB',
+                        usePointStyle: true,
+                        padding: 18,
+                        font: { size: 14 }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const total = context.dataset.data.reduce((a,b) => a+b, 0);
+                            const pct = Math.round((context.parsed / total) * 100);
+                            return `${context.label}: ${context.parsed} (${pct}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+render();
+</script>
+</body>
+</html>
